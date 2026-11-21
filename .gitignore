@@ -1,0 +1,19 @@
+# Secrets & local environment
+.env
+.venv/
+.DS_Store
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state & private uploads
+backend/neuroscan.db
+backend/private-data/
+
+# Large model checkpoints & datasets (kept locally, excluded from Git)
+*.keras
+*.h5
+Brain Tumor Classification (MRI)/
+data/

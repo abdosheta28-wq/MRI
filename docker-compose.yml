@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: neuroscan
+      POSTGRES_USER: neuroscan
+      POSTGRES_PASSWORD: neuroscan
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuroscan -d neuroscan"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    build: ./backend
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      inference:
+        condition: service_started
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    volumes: [./backend/models:/app/models, private_data:/app/private-data]
+  inference:
+    build: ./backend
+    env_file: .env
+    command: uvicorn app.inference_service:app --host 0.0.0.0 --port 8100
+    volumes: [./backend/models:/app/models]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["5173:80"]
+volumes: {postgres_data: {}, private_data: {}}

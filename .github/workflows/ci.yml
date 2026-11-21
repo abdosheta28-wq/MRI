@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-compose-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env from template
+        run: cp .env.example .env
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+  backend-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight API test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi==0.115.6 sqlalchemy==2.0.36 pydantic-settings==2.7.0 email-validator==2.2.0 PyJWT==2.10.1 passlib[bcrypt]==1.7.4 bcrypt==4.0.1 python-multipart==0.0.20 pytest==8.3.4 httpx==0.28.1
+      - name: Run API health tests
+        working-directory: backend
+        run: pytest
